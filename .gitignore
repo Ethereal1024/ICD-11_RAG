@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+
+# Build
+build/
+dist/
+
+# Local data
+data/
+
+# Environment variables
+.env
+
+# Development tools
+.pytest_cache/
+.ruff_cache/
