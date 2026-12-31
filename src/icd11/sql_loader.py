@@ -15,3 +15,15 @@ def load_sql(path: Path) -> dict[str, str]:
         statements[name] = sql.strip()
         
     return statements
+
+def load_sql_files(*paths: Path) -> dict[str, str]:
+    statements = {}
+    
+    for path in paths:
+        sql = load_sql(path)
+        if duplicates := statements.keys() & sql.keys():
+            raise ValueError(f"Duplicate SQL statements: {duplicates}")
+        
+        statements.update(sql)
+        
+    return statements

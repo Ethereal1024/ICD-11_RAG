@@ -1,10 +1,12 @@
 import sqlite3
+from collections.abc import Iterable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Self
 
+from .edge import Edge
 from .node import Node
-from .sql_loader import load_sql
+from .sql_loader import load_sql_files
 from .uri import Scope
 
 SQL_DIR = Path(__file__).parent / "sql"
@@ -15,7 +17,7 @@ class ICDDatabase:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        self._sql = load_sql(SQL_DIR / "nodes.sql")
+        self._sql = load_sql_files(SQL_DIR / "nodes.sql", SQL_DIR / "edges.sql")
 
         self._conn = sqlite3.connect(path)
         self._conn.row_factory = sqlite3.Row
@@ -55,6 +57,24 @@ class ICDDatabase:
             self._sql["get_node_id"], {"entity_key": key}
         ).fetchone()
         return row["id"] if row is not None else None
+
+    def get_node_ids(self) -> dict[str, int]:
+        cursor = self._conn.execute(self._sql["get_node_ids"])
+        return dict(cursor)
+
+    def insert_edges(self, edges: Iterable[Edge]) -> None:
+        node_ids = self.get_node_ids()
+        self._conn.executemany(
+            self._sql["insert_edge"],
+            (
+                {
+                    "source_id": node_ids[edge.source],
+                    "target_id": node_ids[edge.target],
+                    "relation": edge.relation,
+                }
+                for edge in edges
+            ),
+        )
 
     def delete_node(self, node_id: int) -> bool:
         cursor = self._conn.execute(self._sql["delete_node"], {"id": node_id})

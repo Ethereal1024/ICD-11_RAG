@@ -22,6 +22,13 @@ FROM
 WHERE
     entity_key = :entity_key;
 
+-- name: get_node_ids
+SELECT
+    entity_key,
+    id
+FROM
+    nodes;
+
 -- name: delete_node
 DELETE FROM nodes
 WHERE
